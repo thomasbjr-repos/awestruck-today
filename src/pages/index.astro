@@ -35,7 +35,6 @@ const icon = name => {
 };
 const channels = CHANNELS.map(c => ({ ...c, svg: icon(c.icon), href: c.url && c.url.startsWith('/') ? `${base}${c.url}` : c.url }));
 const img = target?.lead_image;
-const stat = target?.numbers?.[0];
 ---
 <Base title={target ? `${target.title} — Awestruck Today` : 'Awestruck Today'} description={target?.summary} day={key} image={img?.src}>
   {target ? (
@@ -71,17 +70,6 @@ const stat = target?.numbers?.[0];
         <h1 class="hook serif r2">Launching <i>November 15, 2026.</i></h1>
         <div class="dateline r3">Every day, a true story of what God did through one ordinary, flawed person, with every date, quote and number sourced.</div>
         <div class="ctas r4"><a href="#themes" class="btn-gold glow">See the seven themes ↓</a></div>
-      </div>
-    </section>
-  )}
-
-  {stat && (
-    <section class="stat wrap sr">
-      <span class="stat-num serif glowtext">{stat.value}</span>
-      <div class="stat-copy">
-        <span class="kicker">By the Numbers</span>
-        <p class="stat-meaning serif">{stat.prefix && <i>{stat.prefix} </i>}<span set:html={inline(stat.meaning)} /></p>
-        <p class="src">{stat.source_short || 'Source'}{stat.as_of && `, ${stat.as_of}`} · Tier {stat.tier}</p>
       </div>
     </section>
   )}

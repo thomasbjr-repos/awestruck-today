@@ -11,12 +11,11 @@ Every entry page shows its sections in this order (set Nov 15, 2026); a section 
 1. **Hero:** `lead_image` (with its `credit` shown on the photo), `hook`, `dateline`
 2. **Story:** `story`, then `quote` and `scripture`
 3. **Why it matters today:** `why` and the reflection question (`prompt`, renamed `ask_yourself` in pull request #7)
-4. **By the Numbers:** `numbers`
-5. **See & Hear:** `youtube_id` and `extras`
-6. **Sources:** `sources` and `confidence`
-7. Email signup, then links to the previous entry and Share
+4. **See & Hear:** `youtube_id` and `extras`
+5. **Sources:** `sources` and `confidence`
+6. Email signup, then links to the previous entry and Share
 
-The homepage is separate: it still shows the first `numbers` figure right under the hero.
+By the Numbers was retired on Dec 30, 2026: nothing on the site shows `numbers` any more. The Nov 15–17 entry files still hold the field; leave it out of new ones.
 
 ## Required
 
@@ -48,10 +47,6 @@ Text fields may use `*asterisks*` for italics; everything else is shown as plain
     "credit": "Sandro Botticelli, *St Augustine in His Study*, c. 1480 · Public domain, via Wikimedia Commons",
     "focus": "50% 30%"
   },
-  "numbers": [
-    { "value": "93", "prefix": "", "meaning": "of his own works, reviewed one by one at 72", "as_of": "c. 427", "tier": "B", "source_short": "Augustine, *Retractations*" },
-    { "value": "1,030", "prefix": "about", "meaning": "writings counted by Possidius", "as_of": "c. 435", "tier": "B", "reported": true }
-  ],
   "story": [
     "First paragraph (gets the drop cap; states the anniversary).",
     { "quote": "Thou madest us for Thyself…", "cite": "Augustine, *Confessions* I.1, trans. Pusey, 1838 · Tier A" },
@@ -71,7 +66,6 @@ Text fields may use `*asterisks*` for italics; everything else is shown as plain
 ```
 
 - `window: true` stamps the entry "THIS WEEK" (the ±3-day rule); give the real event date in `event_date`.
-- `numbers`: 1–3 figures; the first is the headline figure on the homepage. Never a Tier C figure first.
 - `quote` is used when no `{ "quote": … }` item sits inside `story`; the homepage also shows it.
 - `why` is about **60 words or fewer**: it is printed word for word on its own tile in every social post, so the paragraph itself is shortened rather than cut down for the tile. `why_reel_line` is one sentence of **18 words or fewer**, drawn from it, for the reel card (about 4 seconds).
 - `ask_yourself` (renamed from `prompt` on Nov 14, 2026) is **one question in the first person** — "I", "my", "me", never "you" — of **14 words or fewer**: answerable, no yes/no, no comparison with the person in the story. It shows as a card on the entry page, and as its own tile and reel card on every social post. Entries that still use `prompt` render in the same card.

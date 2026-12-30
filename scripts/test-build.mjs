@@ -47,10 +47,13 @@ assert.ok(today.includes('/12-13/b/'), '/today points at today\'s entry');
 const entry = await readFile(join(out, '12-13/b/index.html'), 'utf8');
 assert.ok(entry.includes('<i>test</i>'), 'hook italics render');
 assert.ok(entry.includes('data-day="sun"'), 'theme color set from the theme');
-// Entry section order (Thomas, Nov 15, 2026): story → Why it matters → By the Numbers → See & Hear → Sources.
-const order = ['id="story"', '>Why it matters today<', 'aria-label="By the Numbers"', 'id="see"', 'id="sources"'].map(m => entry.indexOf(m));
+// Entry section order (Thomas, Nov 15, 2026): story → Why it matters → See & Hear → Sources.
+const order = ['id="story"', '>Why it matters today<', 'id="see"', 'id="sources"'].map(m => entry.indexOf(m));
 assert.ok(order.every(i => i > 0), 'entry page has every section');
-assert.deepEqual([...order].sort((x, y) => x - y), order, 'entry sections in order: story, Why it matters, By the Numbers, See & Hear, Sources');
+assert.deepEqual([...order].sort((x, y) => x - y), order, 'entry sections in order: story, Why it matters, See & Hear, Sources');
+// By the Numbers was retired on Dec 30, 2026: figures in an entry file never show.
+const home = await readFile(join(out, 'index.html'), 'utf8');
+for (const page of [entry, home]) assert.ok(!page.includes('By the Numbers') && !page.includes('test figures'), 'no By the Numbers section');
 const archive = await readFile(join(out, 'archive/index.html'), 'utf8');
 assert.ok(archive.includes('/12-12/a/') && !archive.includes('/12-14/c/'), 'archive lists only live entries');
 await access(join(out, 'about/index.html'));

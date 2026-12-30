@@ -2,14 +2,13 @@
 // One entry page: /MM-DD/short-name/. Only approved entries whose date has arrived
 // (midnight Eastern) are built at all, so future pages don't exist on the site.
 //
-// Section order (Thomas, Nov 15, 2026). Keep it when adding or changing sections:
+// Section order (Thomas, Nov 15, 2026; By the Numbers retired Dec 30, 2026). Keep it when adding or changing sections:
 //   1. Hero: photo, hook, dateline, "Read the story", photo credit
 //   2. Story, then the featured quote and Scripture
 //   3. Why it matters today (with the reflection question)
-//   4. By the Numbers (its own box, not overlapping the hero)
-//   5. See & Hear (reel and extras)
-//   6. Sources (tiers, confidence note)
-//   7. Signup, then the prev / Share row
+//   4. See & Hear (reel and extras)
+//   5. Sources (tiers, confidence note)
+//   6. Signup, then the prev / Share row
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import ThemeIcon from '../../components/ThemeIcon.astro';
@@ -31,7 +30,6 @@ const themeName = DAYS.find(d => d.key === key).theme;
 const label = e.holy_day || themeName;
 const stamp = e.window ? `This week · ${shortStamp(e.event_date || e.date)}` : `On this day · ${shortStamp(e.date)}`;
 const img = e.lead_image || null;
-const numbers = (e.numbers || []).slice(0, 3);
 const story = e.story || [];
 const ask = e.ask_yourself || e.prompt || null;   // `prompt` was the field's name before Nov 14, 2026
 const youtube = e.youtube_id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.youtube_id)}?rel=0&playsinline=1` : null;
@@ -90,21 +88,6 @@ const youtube = e.youtube_id ? `https://www.youtube-nocookie.com/embed/${encodeU
         </div>
       )}
     </section>
-  )}
-
-  {numbers.length > 0 && (
-    <div class="wrap numbers-sec">
-      <section class="btn-box" style={`--n:${numbers.length}`} aria-label="By the Numbers">
-        <span class="kicker">By the Numbers</span>
-        {numbers.map((n, i) => (
-          <div class="fig">
-            <span class:list={['n serif', i === 0 && 'glowtext']}>{n.prefix && <i>{n.prefix}</i>}{n.value}</span>
-            <span class="m" set:html={inline(n.meaning)} />
-            <a href="#sources">{[n.as_of, `Tier ${n.tier}${n.reported ? ', reported' : ''}`].filter(Boolean).join(' · ')} · source ↓</a>
-          </div>
-        ))}
-      </section>
-    </div>
   )}
 
   {(youtube || (e.extras || []).length > 0) && (
