@@ -1,0 +1,26 @@
+[
+  {
+    "role": "scroll-story scene 1",
+    "file": "public/assets/2026-11-16-david-livingstone/falls-distance-2000.jpg (and -1200)",
+    "source": "https://wellcomecollection.org/works/ekgm4k4k",
+    "iiif": "https://iiif.wellcomecollection.org/image/V0025162/info.json",
+    "credit": "Geography: Victoria Falls, seen from a distance. Lithograph. Wellcome Collection",
+    "license": "Public Domain Mark (pdm), checked on the Wellcome catalogue API Dec 31, 2026"
+  },
+  {
+    "role": "scroll-story scene 2",
+    "file": "public/assets/2026-11-16-david-livingstone/falls-engraving-1400.jpg (and -900)",
+    "source": "https://wellcomecollection.org/works/aq9xbpyt",
+    "iiif": "https://iiif.wellcomecollection.org/image/V0025163/info.json",
+    "credit": "Falls of the Zambesi. Wood engraving, 1889. Wellcome Collection",
+    "license": "Public Domain Mark (pdm), checked on the Wellcome catalogue API Dec 31, 2026"
+  },
+  {
+    "role": "scroll-story scenes 3-4",
+    "file": "public/assets/2026-11-16-david-livingstone/falls-gorge-2000.jpg (and -1200)",
+    "source": "https://wellcomecollection.org/works/a2bsgsnw",
+    "iiif": "https://iiif.wellcomecollection.org/image/V0038012/info.json",
+    "credit": "Zimbabwe: Victoria Falls. Photograph by Prof. W.B. Scott, 1905. Wellcome Collection",
+    "license": "Public Domain Mark (pdm), checked on the Wellcome catalogue API Dec 31, 2026"
+  }
+]

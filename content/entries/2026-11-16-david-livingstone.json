@@ -15,6 +15,130 @@
     "credit": "David Livingstone. Photograph by the London Stereoscopic & Photographic Company. Wellcome Collection, Public Domain Mark",
     "focus": "50% 30%"
   },
+  "scroll_story": [
+    {
+      "image": {
+        "src": "/assets/2026-11-16-david-livingstone/falls-distance-2000.jpg",
+        "srcset": "/assets/2026-11-16-david-livingstone/falls-distance-1200.jpg 1200w, /assets/2026-11-16-david-livingstone/falls-distance-2000.jpg 2000w",
+        "alt": "Lithograph of Victoria Falls seen from a distance: tall columns of spray rise above a long curtain of falling water",
+        "credit": "Victoria Falls, seen from a distance. Lithograph. Wellcome Collection, Public Domain Mark"
+      },
+      "from": [
+        0.42,
+        0.14,
+        2.3
+      ],
+      "to": [
+        0.5,
+        0.45,
+        1.0
+      ],
+      "screens": 3.2,
+      "beats": [
+        {
+          "kind": "hook"
+        },
+        {
+          "text": "He saw the smoke first.",
+          "small": "From five or six miles away, columns of white vapor rose above the Zambezi River."
+        },
+        {
+          "text": "The people who lived nearby had a name for it: *Mosi-oa-Tunya.*",
+          "small": "“Smoke does sound there,” Livingstone translated."
+        }
+      ]
+    },
+    {
+      "image": {
+        "src": "/assets/2026-11-16-david-livingstone/falls-engraving-1400.jpg",
+        "srcset": "/assets/2026-11-16-david-livingstone/falls-engraving-900.jpg 900w, /assets/2026-11-16-david-livingstone/falls-engraving-1400.jpg 1400w",
+        "alt": "Wood engraving of the Zambezi pouring into a chasm, with clouds of spray above and three small figures on the near bank",
+        "credit": "Falls of the Zambesi. Wood engraving, 1889. Wellcome Collection, Public Domain Mark"
+      },
+      "from": [
+        0.45,
+        0.2,
+        1.15
+      ],
+      "to": [
+        0.45,
+        0.86,
+        1.1
+      ],
+      "screens": 2.2,
+      "beats": [
+        {
+          "text": "On November 16, 1855, men who knew the rapids paddled him in a light canoe"
+        },
+        {
+          "text": "to a small island at the very lip of the falls."
+        }
+      ]
+    },
+    {
+      "image": {
+        "src": "/assets/2026-11-16-david-livingstone/falls-gorge-2000.jpg",
+        "srcset": "/assets/2026-11-16-david-livingstone/falls-gorge-1200.jpg 1200w, /assets/2026-11-16-david-livingstone/falls-gorge-2000.jpg 2000w",
+        "alt": "Photograph looking down into the misty gorge of Victoria Falls, framed by a bare tree",
+        "credit": "Zimbabwe: Victoria Falls. Photograph by Prof. W.B. Scott, 1905. Wellcome Collection, Public Domain Mark"
+      },
+      "from": [
+        0.52,
+        0.45,
+        1.0
+      ],
+      "to": [
+        0.6,
+        0.7,
+        1.7
+      ],
+      "screens": 2.2,
+      "beats": [
+        {
+          "text": "*And he looked down.*"
+        },
+        {
+          "text": "A river more than a kilometer wide fell into a crack in the earth.",
+          "small": "The spray rose so high it soaked him."
+        }
+      ]
+    },
+    {
+      "image": {
+        "src": "/assets/2026-11-16-david-livingstone/falls-gorge-2000.jpg",
+        "srcset": "/assets/2026-11-16-david-livingstone/falls-gorge-1200.jpg 1200w, /assets/2026-11-16-david-livingstone/falls-gorge-2000.jpg 2000w",
+        "alt": "Photograph looking down into the misty gorge of Victoria Falls, framed by a bare tree",
+        "credit": "Zimbabwe: Victoria Falls. Photograph by Prof. W.B. Scott, 1905. Wellcome Collection, Public Domain Mark"
+      },
+      "from": [
+        0.6,
+        0.7,
+        1.7
+      ],
+      "to": [
+        0.6,
+        0.72,
+        1.9
+      ],
+      "screens": 1.3,
+      "dim": true,
+      "beats": [
+        {
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "image": null,
+      "screens": 1.6,
+      "beats": [
+        {
+          "kind": "quote",
+          "cta": true
+        }
+      ]
+    }
+  ],
   "numbers": [
     {
       "value": "1,708",
