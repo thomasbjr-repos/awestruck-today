@@ -4,7 +4,6 @@
 //
 // Section order (Thomas, Nov 15, 2026). Keep it when adding or changing sections:
 //   1. Hero: photo, hook, dateline, "Read the story", photo credit
-//      (or, when the entry has `scroll_story`, the scroll story: PROTOTYPE, Dec 31, 2026)
 //   2. Story, then the featured quote and Scripture
 //   3. Why it matters today (with the reflection question)
 //   4. By the Numbers (its own box, not overlapping the hero)
@@ -15,7 +14,6 @@ import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import ThemeIcon from '../../components/ThemeIcon.astro';
 import Signup from '../../components/Signup.astro';
-import ScrollStory from '../../components/ScrollStory.astro';
 import { liveEntries, entryPath, THEME_KEY, DAYS, shortStamp, longDate, inline } from '../../lib/entries.mjs';
 
 export function getStaticPaths() {
@@ -39,9 +37,6 @@ const ask = e.ask_yourself || e.prompt || null;   // `prompt` was the field's na
 const youtube = e.youtube_id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.youtube_id)}?rel=0&playsinline=1` : null;
 ---
 <Base title={`${e.title} — Awestruck Today`} description={e.summary || e.title} day={key} image={img?.src}>
-  {e.scroll_story ? (
-  <ScrollStory entry={e} day={key} stamp={stamp} label={label} />
-  ) : (
   <section class="hero band">
     {img ? (
       <div class="hero-media kb" style={img.focus ? `--focus:${img.focus}` : undefined}>
@@ -64,7 +59,6 @@ const youtube = e.youtube_id ? `https://www.youtube-nocookie.com/embed/${encodeU
     </div>
     {img?.credit && <span class="hero-credit" set:html={inline(img.credit)} />}
   </section>
-  )}
 
   <article id="story" class="story read">
     {story.map((p, i) => (
