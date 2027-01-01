@@ -5,6 +5,7 @@ import { strict as assert } from 'node:assert';
 import { mkdtemp, mkdir, writeFile, readFile, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { shortLinks } from '../src/lib/short-links.mjs';
 import { execFileSync } from 'node:child_process';
 import { todayInEastern, publishable, monthCells, weekdayKey } from '../src/lib/entries.mjs';
 
@@ -51,6 +52,14 @@ assert.ok(entry.includes('data-day="sun"'), 'theme color set from the theme');
 const order = ['id="story"', '>Why it matters today<', 'aria-label="By the Numbers"', 'id="see"', 'id="sources"'].map(m => entry.indexOf(m));
 assert.ok(order.every(i => i > 0), 'entry page has every section');
 assert.deepEqual([...order].sort((x, y) => x - y), order, 'entry sections in order: story, Why it matters, By the Numbers, See & Hear, Sources');
+// Short links: one per platform and day, plus an always-today one, and none for a future story.
+const short = await readFile(join(out, 'yt-1212/index.html'), 'utf8');
+assert.ok(short.includes('/12-12/a/'), 'short link opens its own story');
+assert.ok((await readFile(join(out, 'yt/index.html'), 'utf8')).includes('/12-13/b/'), 'profile link opens today\'s story');
+await assert.rejects(access(join(out, 'yt-1214/index.html')), 'future entry must not have a short link');
+const years = shortLinks([{ ...base, date: '2027-01-02', slug: 'old' }, { ...base, date: '2028-01-02', slug: 'new' }], '2028-01-02');
+assert.equal(years.find(l => l.short === 'fb-0102').path, '/01-02/old/', 'an old post keeps its story in later years');
+assert.equal(years.find(l => l.short === 'fb-010228').path, '/01-02/new/');
 const archive = await readFile(join(out, 'archive/index.html'), 'utf8');
 assert.ok(archive.includes('/12-12/a/') && !archive.includes('/12-14/c/'), 'archive lists only live entries');
 await access(join(out, 'about/index.html'));

@@ -1,0 +1,40 @@
+---
+// Short, countable links for social posts (see src/lib/short-links.mjs).
+// The page lets the analytics tag record the visit, then opens the story.
+// It carries its own preview tags, because link previews read this page, not the story.
+import { liveEntries, today } from '../lib/entries.mjs';
+import { shortLinks } from '../lib/short-links.mjs';
+import { CF_ANALYTICS_TOKEN } from '../lib/brand.mjs';
+
+export function getStaticPaths() {
+  return shortLinks(liveEntries(), today()).map(l => ({ params: { short: l.short }, props: l }));
+}
+
+const { entry: e, path } = Astro.props;
+const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${path}`;
+const image = e.lead_image?.src ? new URL(e.lead_image.src, Astro.site).href : null;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{e.title} — Awestruck Today</title>
+    <meta property="og:title" content={e.title} />
+    <meta property="og:description" content={e.summary || e.title} />
+    <meta property="og:site_name" content="Awestruck Today" />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content="summary" />
+    <noscript><meta http-equiv="refresh" content={`0; url=${url}`} /></noscript>
+    <style is:inline>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B0F14;font:16px Inter,system-ui,sans-serif}a{color:#F1EEE8}</style>
+    <script is:inline define:vars={{ url }}>
+      // Go once the page (and the analytics tag) has loaded, or after 1.5 s whatever happens.
+      const go = () => location.replace(url);
+      addEventListener('load', () => setTimeout(go, 250));
+      setTimeout(go, 1500);
+    </script>
+    <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}></script>
+  </head>
+  <body><a href={url}>Open the story</a></body>
+</html>
