@@ -1,5 +1,5 @@
 ---
-// The Shelf (homepage direction, in development Jan 2027). Recent stories stand as book spines on
+// The Shelf, the top of the homepage. Recent stories stand as book spines on
 // a shelf, newest on the right; today's book is pulled out and turned to show its cover (the real
 // lead image and hook). Pick another spine and it turns out instead. Idea from the MotionSites
 // "Shelf Hero" (MIT skill); every book is an approved entry and nothing is generated.
@@ -118,21 +118,27 @@ const showNext = recent.at(-1)?.date === today;
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     root.classList.add('js');
 
+    // Where the open book will sit once the widths finish animating: worked out from the closed
+    // widths, because measuring mid-animation lands off-centre.
+    var coverW = 0, spineW = 0, openMargin = 0;
     function center(smooth) {
-      var b = books[cur], r = b.getBoundingClientRect(), s = scroller.getBoundingClientRect();
-      // the open book is as wide as its cover once its width transition ends, so aim at that
-      var coverW = parseFloat(getComputedStyle(b).getPropertyValue('--dpx')) || r.width;
-      var left = scroller.scrollLeft + r.left - s.left - (s.width - coverW) / 2;
+      var row = scroller.firstElementChild, rs = getComputedStyle(row), gap = parseFloat(rs.columnGap) || 0;
+      var left = parseFloat(rs.paddingLeft), end = row.querySelector('.bookend');
+      if (end && end.offsetWidth) left += end.offsetWidth + parseFloat(getComputedStyle(end).marginRight) + gap;
+      for (var j = 0; j < cur; j++) left += spineW * parseFloat(books[j].style.getPropertyValue('--w')) + gap;
+      left += openMargin + coverW / 2 - scroller.clientWidth / 2;
       scroller.scrollTo({ left: left, behavior: smooth && !still ? 'smooth' : 'auto' });
     }
     function pick(i, smooth) {
       i = Math.max(0, Math.min(books.length - 1, i));
       if (i === cur) { center(smooth); return; }
+      var hadFocus = document.activeElement === books[cur];
       books[cur].classList.remove('on'); books[cur].removeAttribute('aria-current');
       caps[cur].classList.remove('on'); caps[cur].hidden = true;
       cur = i;
       books[cur].classList.add('on'); books[cur].setAttribute('aria-current', 'true');
       caps[cur].hidden = false;
+      if (hadFocus) books[cur].focus({ preventScroll: true });   // so Enter reads the book that is open
       requestAnimationFrame(function () { caps[cur].classList.add('on'); });
       center(smooth);
     }
@@ -152,13 +158,14 @@ const showNext = recent.at(-1)?.date === today;
       if (ev.key === 'Enter' && ev.target === scroller) location.href = books[cur].href;
     });
     function measure() {
-      var d = getComputedStyle(root).getPropertyValue('--d');
       var probe = document.createElement('div');
-      probe.style.cssText = 'position:absolute;visibility:hidden;width:' + d;
+      probe.style.cssText = 'position:absolute;visibility:hidden;height:0;width:var(--d);padding:0;margin-left:var(--on-gap);border:0';
       root.appendChild(probe);
-      var px = probe.getBoundingClientRect().width;
+      coverW = probe.getBoundingClientRect().width;
+      openMargin = parseFloat(getComputedStyle(probe).marginLeft);
+      probe.style.width = 'var(--ws)';
+      spineW = probe.getBoundingClientRect().width;
       root.removeChild(probe);
-      books.forEach(function (b) { b.style.setProperty('--dpx', px); });
     }
     measure(); center(false);
     addEventListener('resize', function () { measure(); center(false); });
@@ -169,7 +176,7 @@ const showNext = recent.at(-1)?.date === today;
 <style is:global>
   .shelf{
     --paper:#F1ECE2;--ink2:#14181F;--muted2:#5A6371;--wood:#2A2118;--spine:#121821;--spine-ink:#F1EEE8;--end:#2A2118;
-    --H:min(46vh,27vw,440px);--ws:calc(var(--H)*.19);--d:calc(var(--H)*.68);
+    --H:min(46vh,27vw,440px);--ws:calc(var(--H)*.19);--d:calc(var(--H)*.68);--on-gap:clamp(10px,1.8vw,30px);
     background:var(--paper);color:var(--ink2);padding:clamp(4px,1vw,16px) 0 clamp(40px,6vw,80px);
     background-image:radial-gradient(rgba(20,24,31,.05) .7px,transparent .7px);background-size:4px 4px}
   .at[data-theme="dark"] .shelf{--paper:#0E131A;--ink2:#F1EEE8;--muted2:#8A93A3;--wood:#3A2E22;--spine:#1B2330;--end:#222B38;
@@ -186,6 +193,10 @@ const showNext = recent.at(-1)?.date === today;
     padding-inline:max(var(--gutter),calc(50% - var(--d)/2));height:calc(var(--H) + 30px);
     border-bottom:12px solid var(--wood);box-shadow:0 14px 22px -14px rgba(0,0,0,.55)}
 
+  /* without JavaScript, start scrolled to the newest books */
+  .shelf:not(.js) .shelf-scroll{direction:rtl}
+  .shelf-row{direction:ltr}
+
   .bookend{flex:none;display:flex;align-items:flex-end;justify-content:center;width:calc(var(--ws)*1.05);height:calc(var(--H)*.55);
     background:var(--end);color:#F1EEE8 !important;text-decoration:none;border-radius:3px 3px 0 0;margin-right:clamp(8px,1.4vw,20px)}
   .bookend span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:14px 0}
@@ -193,7 +204,7 @@ const showNext = recent.at(-1)?.date === today;
 
   .book{flex:none;position:relative;width:calc(var(--ws)*var(--w,1));height:calc(var(--H)*var(--h,1));text-decoration:none;color:var(--spine-ink) !important;
     outline:none;transition:width .7s cubic-bezier(.2,.8,.2,1),height .7s cubic-bezier(.2,.8,.2,1),margin .7s cubic-bezier(.2,.8,.2,1)}
-  .book.on{width:var(--d);height:var(--H);margin-inline:clamp(10px,1.8vw,30px)}
+  .book.on{width:var(--d);height:var(--H);margin-inline:var(--on-gap)}
   .box{position:absolute;left:50%;bottom:0;width:calc(var(--ws)*var(--w,1));height:100%;transform:translateX(-50%);transform-style:preserve-3d;
     transition:transform .8s cubic-bezier(.2,.8,.2,1)}
   .book.on .box{transform:translateX(-50%) translateY(-12px) rotateY(-88deg)}
@@ -229,10 +240,12 @@ const showNext = recent.at(-1)?.date === today;
 
   .shelf-ctrl{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:16px;margin-top:clamp(14px,2vw,26px)}
   .sc-btn{display:none;width:48px;height:48px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink2) 20%,transparent);background:transparent;color:var(--ink2);font-size:18px;cursor:pointer}
+  .shelf:not(.js) .shelf-ctrl{grid-template-columns:1fr}
   .shelf.js .sc-btn{display:inline-flex;align-items:center;justify-content:center}
   .sc-btn:hover{border-color:var(--t-l)}
   .shelf-cap{display:grid;text-align:center}
   .cap{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .cap[hidden]{visibility:hidden}   /* keeps its space, so the page does not jump, but can't be clicked or tabbed to */
   .shelf.js .cap{opacity:0;transform:translateY(12px);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
   .shelf.js .cap.on{opacity:1;transform:none}
   .cap-title{margin:0;font-size:clamp(28px,3.2vw,50px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
