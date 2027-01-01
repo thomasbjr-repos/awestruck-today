@@ -1,164 +1,89 @@
 ---
-// PROTOTYPE (Jan 1, 2027), homepage direction "The Shelf". Not linked from the site; noindex.
-// Idea borrowed from the MotionSites "Shelf Hero" (MIT skill): a row of spines on paper, and the
-// chosen one turns out in 3D to show its cover. Here every book is a real, approved entry and
-// every cover is its real lead image; nothing is generated.
+// PROTOTYPE homepage with The Shelf (Jan 2027). Not linked from the site; noindex.
+// Same page as src/pages/index.astro, except the Shelf takes the place of the photo hero and the
+// "This week, in seven lives" rail. If Thomas approves it, these lines move into index.astro.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
-import ThemeIcon from '../../components/ThemeIcon.astro';
-import { liveEntries, entryPath, THEME_KEY, DAYS, shortStamp, inline } from '../../lib/entries.mjs';
-import { HEADLINE as LINE } from '../../lib/brand.mjs';
+import Shelf from '../../components/Shelf.astro';
+import Signup from '../../components/Signup.astro';
+import { liveEntries, today, THEME_KEY, weekdayKey, shortStamp, inline } from '../../lib/entries.mjs';
+import { CHANNELS, MARK, HEADLINE } from '../../lib/brand.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const books = liveEntries().slice().reverse().map(e => {
-  const key = THEME_KEY[e.theme];
-  return {
-    e, key,
-    theme: DAYS.find(d => d.key === key).theme,
-    href: `${base}${entryPath(e)}`,
-    stamp: shortStamp(e.date),
-    year: (e.dateline || '').match(/\b(1\d{3}|20\d{2})\b/)?.[0] || '',
-  };
-});
+const TODAY = today();
+const live = liveEntries();
+const target = live.filter(e => e.date === TODAY).at(-1) || live.at(-1) || null;
+const key = target ? THEME_KEY[target.theme] : weekdayKey(TODAY);
+const stat = target?.numbers?.[0];
+
+const ENVELOPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6.5 9 6.5 9-6.5"/></svg>';
+const icon = name => {
+  if (name === 'email') return ENVELOPE;
+  if (name === 'site') return MARK;
+  const raw = readFileSync(join(process.cwd(), 'brand-icons', `${name}.svg`), 'utf8');
+  return raw.replace(/<title>.*?<\/title>/, '').replace('<svg ', '<svg fill="currentColor" aria-hidden="true" ');
+};
+const channels = CHANNELS.map(c => ({ ...c, svg: icon(c.icon), href: c.url && c.url.startsWith('/') ? `${base}${c.url}` : c.url }));
 ---
-<Base title="Prototype: The Shelf — Awestruck Today" noindex>
-  <div class="band"><Header current="" /></div>
-  <main class="shelf-page">
-    <div class="sp-top wrap">
-      <span class="sp-eyebrow">The story shelf</span>
-      <h1 class="serif sp-title">{LINE.replace('.', '')}<i>.</i></h1>
-      <p class="sp-how">Pick a spine. <span class="hide-touch">Arrow keys work too.</span></p>
-    </div>
+<Base title="Prototype: The Shelf — Awestruck Today" description={target?.summary} day={key} image={target?.lead_image?.src} noindex>
+  <div class="band"><Header current="today" /></div>
 
-    <div class="shelf" data-shelf tabindex="0" aria-label="Stories, newest first">
-      <div class="shelf-row">
-        <span class="bookend" aria-hidden="true"></span>
-        {books.map((b, i) => (
-          <a
-            class:list={['book', i === 0 && 'on']}
-            href={b.href}
-            data-day={b.key}
-            data-i={i}
-            aria-label={`${b.e.person}, ${b.stamp}: ${b.e.title}`}
-          >
-            <span class="box">
-              <span class="spine">
-                <ThemeIcon day={b.key} />
-                <span class="sp-name serif">{b.e.person}</span>
-                <span class="sp-date">{b.stamp}</span>
-              </span>
-              <span class="cover">
-                <span class="cv-img" style={`background-image:url(${b.e.lead_image?.src});background-position:${b.e.lead_image?.focus || '50% 30%'}`}></span>
-                <span class="cv-body">
-                  <span class="cv-kick"><ThemeIcon day={b.key} />{b.stamp}{b.year && ` · ${b.year}`}</span>
-                  <span class="cv-hook serif" set:html={inline(b.e.hook || b.e.title)} />
-                </span>
-              </span>
-            </span>
-          </a>
-        ))}
-        <a class="bookend more" href={`${base}/archive/`}><span>Archive →</span></a>
+  <div class="shelf-intro">
+    <div class="wrap">
+      <h1 class="serif">{HEADLINE.replace(/\.$/, '')}<i>.</i></h1>
+      <p>{target ? `${live.length} ${live.length === 1 ? 'story' : 'stories'} on the shelf so far. ${target.date === TODAY ? "Today's is open." : 'The newest is open.'} Pick another spine to turn it out.` : ''}</p>
+    </div>
+  </div>
+
+  {target && <Shelf entries={live} today={TODAY} />}
+
+  {stat && (
+    <section class="stat wrap sr">
+      <span class="stat-num serif glowtext">{stat.value}</span>
+      <div class="stat-copy">
+        <span class="kicker">By the Numbers · {shortStamp(target.date)}</span>
+        <p class="stat-meaning serif">{stat.prefix && <i>{stat.prefix} </i>}<span set:html={inline(stat.meaning)} /></p>
+        <p class="src">{stat.source_short || 'Source'}{stat.as_of && `, ${stat.as_of}`} · Tier {stat.tier}</p>
       </div>
-      <div class="plank" aria-hidden="true"></div>
-    </div>
+    </section>
+  )}
 
-    <div class="caption wrap" aria-live="polite">
-      {books.map((b, i) => (
-        <div class:list={['cap', i === 0 && 'on']} data-day={b.key} data-i={i}>
-          <span class="kicker"><ThemeIcon day={b.key} />{b.theme}</span>
-          <h2 class="serif cap-title">{b.e.title}</h2>
-          <p class="cap-line">{b.e.dateline}</p>
-          <a class="cap-go" href={b.href}>Read the story <span aria-hidden="true">→</span></a>
-          <span class="cap-credit" set:html={inline(b.e.lead_image?.credit || '')} />
-        </div>
-      ))}
-    </div>
-  </main>
+  {target?.quote && (
+    <section class="quote sr">
+      <div class="wrap">
+        <blockquote class="serif" set:html={inline(`“${target.quote.text}”`)} />
+        <span class="src" set:html={inline([target.quote.source, target.quote.tier && `Tier ${target.quote.tier}`].filter(Boolean).join(' · '))} />
+      </div>
+    </section>
+  )}
 
-  <script is:inline>
-    (function () {
-      var shelf = document.querySelector('[data-shelf]');
-      var books = [].slice.call(shelf.querySelectorAll('.book'));
-      var caps = [].slice.call(document.querySelectorAll('.cap'));
-      var cur = 0;
-      function pick(i) {
-        i = (i + books.length) % books.length;
-        if (i === cur) return;
-        books[cur].classList.remove('on'); caps[cur].classList.remove('on');
-        cur = i;
-        books[cur].classList.add('on'); caps[cur].classList.add('on');
-      }
-      books.forEach(function (b, i) {
-        b.addEventListener('click', function (ev) {
-          if (i !== cur) { ev.preventDefault(); pick(i); }   // first click opens the book, second click reads it
-        });
-      });
-      shelf.addEventListener('keydown', function (ev) {
-        if (ev.key === 'ArrowRight') { pick(cur + 1); ev.preventDefault(); }
-        if (ev.key === 'ArrowLeft') { pick(cur - 1); ev.preventDefault(); }
-        if (ev.key === 'Enter') location.href = books[cur].href;
-      });
-    })();
-  </script>
+  <Signup />
+
+  <section class="sec wrap sr" aria-labelledby="ch-h">
+    <h2 id="ch-h" class="serif">Where to find us</h2>
+    <div class="extras">
+      {channels.map(c => {
+        const Tag = c.href ? 'a' : 'div';
+        return (
+          <Tag class="extra" href={c.href || undefined} style="min-height:0">
+            <span class="t">{c.group === 'later' ? 'COMING DEC 13' : c.href ? 'LIVE NOW' : 'OPENING SOON'}</span>
+            <span class="d" style="display:flex;align-items:center;gap:10px"><span style="width:24px;height:24px;display:inline-flex" set:html={c.svg} />{c.name}</span>
+            <span class="c">{c.handle}</span>
+          </Tag>
+        );
+      })}
+    </div>
+  </section>
 
   <style is:global>
-    .shelf-page{--paper:#F1ECE2;--ink2:#14181F;--muted2:#5A6371;background:var(--paper);color:var(--ink2);
-      padding-bottom:clamp(48px,8vw,120px);position:relative;overflow:hidden;
-      background-image:radial-gradient(rgba(20,24,31,.05) .7px,transparent .7px);background-size:4px 4px}
-    .shelf-page .kicker{color:var(--t-l)}
-    .sp-top{padding-top:clamp(36px,6vw,88px);display:flex;flex-direction:column;gap:14px}
-    .sp-eyebrow{font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted2)}
-    .sp-title{margin:0;max-width:22ch;font-size:clamp(38px,5.2vw,84px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
-    .sp-title i{color:#8A6516}
-    .sp-how{margin:0;font-size:14px;color:var(--muted2)}
-    @media (pointer:coarse){.hide-touch{display:none}}
-
-    /* The shelf */
-    .shelf{--H:min(56vh,34vw);--ws:calc(var(--H)*.2);--d:calc(var(--H)*.68);
-      margin-top:clamp(28px,5vw,64px);outline:none;perspective:1600px}
-    @media (max-width:700px){.shelf{--H:min(84vw,52svh);--ws:calc(var(--H)*.15)}.shelf .bookend,.shelf .bookend.more{display:none}.shelf-row{padding-inline:12px}}
-    .shelf-row{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,.8vw,12px);padding-inline:var(--gutter);height:calc(var(--H) + 24px)}
-    .plank{height:14px;margin-inline:auto;width:min(100% - 2*var(--gutter),1100px);background:#2A2118;border-radius:2px;
-      box-shadow:0 10px 24px -10px rgba(20,24,31,.5)}
-    .bookend{flex:none;width:calc(var(--ws)*.55);height:calc(var(--H)*.62);background:#2A2118;border-radius:3px 3px 0 0}
-    .bookend.more{display:flex;align-items:flex-end;justify-content:center;text-decoration:none;color:#F1EEE8 !important;
-      background:#0B0F14;width:calc(var(--ws)*1.1);height:calc(var(--H)*.5);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding-bottom:14px;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:0 0 3px 3px}
-    .bookend.more span{padding:10px 0}
-
-    .book{flex:none;position:relative;width:var(--ws);height:var(--H);text-decoration:none;color:#F1EEE8 !important;
-      transition:width .7s cubic-bezier(.2,.8,.2,1),margin .7s cubic-bezier(.2,.8,.2,1);outline:none}
-    .book.on{width:var(--d);margin-inline:clamp(8px,1.6vw,28px)}
-    .box{position:absolute;left:50%;bottom:0;width:var(--ws);height:100%;margin-left:calc(var(--ws)/-2);
-      transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-    .book.on .box{transform:translateY(-14px) translateZ(40px) rotateY(-86deg) rotateZ(0deg)}
-    .book:focus-visible .spine,.book:hover:not(.on) .spine{filter:brightness(1.25)}
-    .book:hover:not(.on) .box{transform:translateY(-8px)}
-
-    .spine,.cover{position:absolute;top:0;height:100%;backface-visibility:hidden;border-radius:2px;overflow:hidden}
-    .spine{left:0;width:var(--ws);transform:translateZ(calc(var(--d)/2));
-      background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.05) 18%,rgba(0,0,0,0) 40%,rgba(0,0,0,.3)),#121821;
-      border-top:6px solid var(--theme);display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0 18px;transition:filter .3s}
-    .spine .ticon{width:22px;height:22px}
-    .sp-name{writing-mode:vertical-rl;transform:rotate(180deg);font-size:calc(var(--ws)*.42);line-height:1;white-space:nowrap;flex:1;overflow:hidden;text-align:right}
-    .sp-date{font-size:10px;font-weight:600;letter-spacing:.14em;color:var(--theme)}
-    .cover{left:calc((var(--ws) - var(--d))/2);width:var(--d);transform:rotateY(90deg) translateZ(calc(var(--ws)/2));
-      background:#0B0F14;display:flex;flex-direction:column;box-shadow:0 30px 60px -20px rgba(11,15,20,.6)}
-    .cv-img{flex:1 1 62%;background-size:cover;filter:grayscale(.15) contrast(1.05)}
-    .cv-body{flex:none;padding:16px 16px 20px;display:flex;flex-direction:column;gap:10px;border-top:3px solid var(--theme)}
-    .cv-kick{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--theme)}
-    .cv-kick .ticon{width:18px;height:18px}
-    .cv-hook{font-size:clamp(16px,calc(var(--d)*.085),30px);line-height:1.05;color:#F1EEE8}
-    .cv-hook i{color:var(--theme)}
-
-    /* Caption */
-    .caption{position:relative;min-height:200px;margin-top:clamp(24px,4vw,48px)}
-    .cap{position:absolute;inset:0 0 auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;
-      opacity:0;transform:translateY(16px);transition:opacity .4s,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-    .cap.on{opacity:1;transform:none;pointer-events:auto;transition-delay:.2s}
-    .cap-title{margin:0;font-size:clamp(30px,3.6vw,56px);line-height:1;letter-spacing:-.02em}
-    .cap-line{margin:0;max-width:60ch;color:var(--muted2);font-size:15px}
-    .cap-go{font-weight:600;color:var(--ink2) !important;text-decoration:none;border-bottom:2px solid var(--t-l);padding-bottom:2px}
-    .cap-credit{font-size:11px;color:var(--muted2);max-width:70ch}
-    @media (prefers-reduced-motion:reduce){.book,.box,.cap{transition:none}}
+    .shelf-intro{background:#F1ECE2;color:#14181F;padding-top:clamp(22px,3.2vw,48px)}
+    .at[data-theme="dark"] .shelf-intro{background:#0E131A;color:#F1EEE8}
+    .shelf-intro h1{margin:0;max-width:30ch;font-size:clamp(28px,3.2vw,50px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+    .shelf-intro h1 i{color:#8A6516}
+    .at[data-theme="dark"] .shelf-intro h1 i{color:#E9C77B}
+    .shelf-intro p{margin:10px 0 0;font-size:14px;color:#5A6371}
+    .at[data-theme="dark"] .shelf-intro p{color:#8A93A3}
   </style>
 </Base>
