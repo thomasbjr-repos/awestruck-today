@@ -1,0 +1,92 @@
+{
+  "date": "2027-01-01",
+  "slug": "giuseppe-piazzi",
+  "title": "The Star That Wouldn’t Stay Put",
+  "person": "Giuseppe Piazzi",
+  "theme": "Science, Education & Thinkers",
+  "status": "Verified",
+  "hook": "First night of a new century. *One faint star refused to stay put.*",
+  "dateline": "Giuseppe Piazzi · First saw Ceres on this day, January 1, 1801 · Palermo, Sicily",
+  "summary": "On January 1, 1801, Father Giuseppe Piazzi was checking star positions in Palermo when one faint “star” moved. He had found Ceres.",
+  "lead_image": {
+    "src": "/assets/2027-01-01-giuseppe-piazzi/lead-1600.jpg",
+    "srcset": "/assets/2027-01-01-giuseppe-piazzi/lead-800.jpg 800w, /assets/2027-01-01-giuseppe-piazzi/lead-1600.jpg 1600w",
+    "alt": "Engraved portrait of Giuseppe Piazzi",
+    "credit": "Giuseppe Piazzi. Line engraving published by Nicolò Bettoni, Milan. Wellcome Collection, Public Domain Mark",
+    "focus": "50% 30%"
+  },
+  "story": [
+    "On the first night of a new century, a 54-year-old priest in Palermo was doing slow, careful work. Giuseppe Piazzi was checking the positions of stars, one at a time, through his observatory's prized instrument, the Ramsden Circle. On this day, January 1, 1801, 226 years ago today, one faint point of light did not match the catalogue he was checking.",
+    "Piazzi had joined the Theatines, an order of priests, as a young man, and he was ordained in 1769. He taught philosophy, theology and mathematics before he ever ran an observatory. In Palermo he helped build one, and gave himself a patient task: to measure the positions of thousands of stars with new precision.",
+    "The light looked like an ordinary star of the eighth magnitude. He wrote it down. On the following nights he looked again and found it had shifted slightly. Stars don't do that.",
+    "Piazzi was a careful man, and he stayed careful now. On January 24 he wrote to his friend Barnaba Oriani in Milan. Publicly he had called the object a comet, he admitted, but it had no fuzzy glow and it moved slowly and evenly, so “it has occurred to me several times that it might be something better than a comet.”",
+    "Then illness stopped his observing in February, and the object slipped into the sun's glare before its orbit could be worked out. For months, no one could find it. In the end, astronomers recovered it using the calculations of the German mathematician Carl Friedrich Gauss.",
+    "Piazzi named it Ceres Ferdinandea, after the ancient patron goddess of Sicily and his king, Ferdinand. The second name was soon dropped. Ceres turned out to be the first known member of a whole belt of small worlds between Mars and Jupiter: about 585 miles across, with about a third of the belt's entire mass. In 2015 a NASA spacecraft, Dawn, went into orbit around it.",
+    "The psalm says God determines the number of the stars and calls each one by name. A priest spent his nights doing a small, patient version of that work, and on the first night of a new century he became the first person to recognize a world God had set in the sky long before."
+  ],
+  "quote": {
+    "text": "I have announced this star as a comet, but since it is not accompanied by any nebulosity and, further, since its movement is so slow and rather uniform, it has occurred to me several times that it might be something better than a comet.",
+    "source": "Giuseppe Piazzi, letter to Barnaba Oriani, January 24, 1801; English translation in the Dictionary of Scientific Biography, “Piazzi, Giuseppe” (via Encyclopedia.com)",
+    "tier": "B"
+  },
+  "scripture": {
+    "text": "He determines the number of the stars; He calls them each by name.",
+    "ref": "Psalm 147:4",
+    "translation": "BSB",
+    "note": "Piazzi’s life’s work was counting and fixing the stars; the psalm says God already numbers and names them."
+  },
+  "extras": [
+    {
+      "type": "BOOK",
+      "title": "Piazzi’s own 1802 account of the discovery, *Della scoperta del nuovo pianeta Cerere Ferdinandea* (in Italian)",
+      "url": "https://it.wikisource.org/wiki/Della_scoperta_del_nuovo_pianeta_Cerere_Ferdinandea/Testo",
+      "credit": "Public domain · Italian Wikisource"
+    }
+  ],
+  "why": "Ceres is still there, and Palermo's observatory, which Piazzi helped found, still works today, with his Ramsden Circle in its museum. His discovery didn't come from a flash of genius. It came from checking one star after another, night after night. God often shows wonders to people who keep doing patient, ordinary work.",
+  "ask_yourself": "What patient, ordinary work am I tempted to quit too soon?",
+  "why_reel_line": "God often shows wonders to people who keep doing patient, ordinary work.",
+  "sources": [
+    {
+      "text": "Vatican Observatory, “Religious Scientists: Fr. Giuseppe Piazzi, C.R. (1746–1826), Discoverer of the First Asteroid”",
+      "url": "https://www.vaticanobservatory.org/sacred-space-astronomy/religious-scientists-fr-giuseppe-piazzi-c-r-1746-1826-discoverer-of-the-first-asteroid/"
+    },
+    {
+      "text": "MacTutor History of Mathematics (St Andrews), “Giuseppe Piazzi”",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Piazzi/"
+    },
+    {
+      "text": "Dictionary of Scientific Biography, “Piazzi, Giuseppe,” via Encyclopedia.com (letter to Oriani, Jan 24, 1801)",
+      "url": "https://www.encyclopedia.com/people/science-and-technology/astronomy-biographies/giuseppe-piazzi"
+    },
+    {
+      "text": "C. Cunningham, B. Marsden & W. Orchiston, “How the First Dwarf Planet Became the Asteroid Ceres,” Journal of Astronomical History and Heritage 12 (2009)",
+      "url": "https://adsabs.harvard.edu/pdf/2009JAHH...12..240C"
+    },
+    {
+      "text": "Giuseppe Piazzi, Della scoperta del nuovo pianeta Cerere Ferdinandea (Palermo, 1802), Italian Wikisource",
+      "url": "https://it.wikisource.org/wiki/Della_scoperta_del_nuovo_pianeta_Cerere_Ferdinandea/Testo"
+    },
+    {
+      "text": "NASA Science, “Ceres” (Dawn mission)",
+      "url": "https://science.nasa.gov/mission/dawn/science/ceres"
+    },
+    {
+      "text": "Catholic Encyclopedia (1913), “Giuseppe Piazzi,” New Advent",
+      "url": "https://www.newadvent.org/cathen/12072d.htm"
+    },
+    {
+      "text": "MacTutor, “Giuseppe Piazzi and the Discovery of Dwarf Planet Ceres” (24 observations, last on Feb 11, 1801)",
+      "url": "https://mathshistory.st-andrews.ac.uk/SH/piazzi_sh.pdf"
+    },
+    {
+      "text": "MacTutor, “The Missing Planet” (Oriani at Brera, Milan; long-term friends; Gauss's orbit)",
+      "url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Missing_Planet/"
+    },
+    {
+      "text": "University of Palermo, Specola Museum (INAF–Palermo Astronomical Observatory, Ramsden Circle)",
+      "url": "https://musei.unipa.it/en/museums/specola-museum"
+    }
+  ],
+  "confidence": "Date Tier B, close to A (Piazzi's own 1802 account and many secondary sources agree on January 1, 1801). Theatine priesthood Tier B (Vatican Observatory; MacTutor; entry year differs, 1764 vs 1765, so the story gives only his 1769 ordination). Featured quote Tier B (an English translation of his letter, as printed in the Dictionary of Scientific Biography). Ceres size Tier A (NASA). Star count Tier B (editions differ: 6,748 or 6,784 in 1803, depending on the source; 7,646 in 1813–14)."
+}
