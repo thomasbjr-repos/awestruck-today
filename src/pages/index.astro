@@ -28,6 +28,8 @@ const icon = name => {
 const channels = CHANNELS.map(c => ({ ...c, svg: icon(c.icon), href: c.url && c.url.startsWith('/') ? `${base}${c.url}` : c.url }));
 const img = target?.lead_image;
 const stat = target?.numbers?.[0];
+// Rough width of the big figure in ems (punctuation is narrow, m and w are wide), so CSS can fit it to its column.
+const statEms = [...(stat?.value || '')].reduce((w, ch) => w + (/[.,:;'’ ]/.test(ch) ? .25 : /[mwMW%]/.test(ch) ? .85 : .52), 0);
 ---
 <Base title={target ? `${target.title} — Awestruck Today` : 'Awestruck Today'} description={target?.summary} day={key} image={img?.src}>
   {target ? (
@@ -58,7 +60,7 @@ const stat = target?.numbers?.[0];
 
   {stat && (
     <section class="stat wrap sr">
-      <span class="stat-num serif glowtext">{stat.value}</span>
+      <span class="stat-num serif glowtext" style={`--ems:${statEms.toFixed(2)}`}>{stat.value}</span>
       <div class="stat-copy">
         <span class="kicker">By the Numbers · {shortStamp(target.date)}</span>
         <p class="stat-meaning serif">{stat.prefix && <i>{stat.prefix} </i>}<span set:html={inline(stat.meaning)} /></p>

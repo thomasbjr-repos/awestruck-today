@@ -122,9 +122,11 @@ html.at,html.at body{margin:0}
 @media (max-width:599px){.cue{display:none}}
 
 /* ---------- By the Numbers (homepage single stat) ---------- */
-.stat{display:grid;grid-template-columns:1fr;gap:clamp(8px,3vw,80px);align-items:center;padding-block:clamp(80px,11vw,160px)}
-@media (min-width:900px){.stat{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
-.stat-num{position:relative;display:block;font-size:clamp(150px,24vw,360px);line-height:.8;color:var(--theme)}
+.stat{--gap:clamp(8px,3vw,80px);container-type:inline-size;display:grid;grid-template-columns:1fr;gap:var(--gap);align-items:center;padding-block:clamp(80px,11vw,160px)}
+/* --ems: the figure's width in ems, set per story, so a long one shrinks to its column instead of running into the text */
+.stat-num{--col:100cqw;position:relative;display:block;white-space:nowrap;font-size:min(clamp(150px,24vw,360px),calc(var(--col)/var(--ems,2)));line-height:.8;color:var(--theme)}
+@media (max-width:899px){.stat-num{padding-bottom:.14em}}   /* room for a comma tail above the label */
+@media (min-width:900px){.stat{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.stat-num{--col:calc((100cqw - var(--gap))/2.2)}}
 .stat-copy{display:flex;flex-direction:column;gap:clamp(14px,2vw,24px)}
 .stat-copy p{margin:0}
 .stat-meaning{font-size:clamp(30px,4vw,56px);line-height:1.06}
