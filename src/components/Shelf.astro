@@ -1,0 +1,267 @@
+---
+// The Shelf, the top of the homepage. Recent stories stand as book spines on
+// a shelf, newest on the right; today's book is pulled out and turned to show its cover (the real
+// lead image and hook). Pick another spine and it turns out instead. Idea from the MotionSites
+// "Shelf Hero" (MIT skill); every book is an approved entry and nothing is generated.
+//
+// Works without JavaScript (every spine is a link and today's cover shows), with "reduce motion"
+// (no 3D turn), by keyboard (arrows, Home/End, Enter), by swipe, and in light and dark mode.
+//
+// Props: entries (approved, oldest first), today (YYYY-MM-DD), max (how many books, default 21).
+import ThemeIcon from './ThemeIcon.astro';
+import { entryPath, THEME_KEY, DAYS, shortStamp, addDays, weekdayKey, inline } from '../lib/entries.mjs';
+
+const { entries = [], today, max = 21 } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const recent = entries.slice(-max);
+const openIdx = Math.max(0, recent.findLastIndex(e => e.date <= today));
+
+// Small, steady differences so the row reads as real books, not a grid: height by theme,
+// thickness by how long the name is. Same entry, same book, every build.
+const TALL = { sun: .98, mon: .93, tue: 1, wed: .9, thu: .96, fri: .94, sat: .91 };
+const books = recent.map((e, i) => {
+  const key = THEME_KEY[e.theme];
+  const d = DAYS.find(x => x.key === key);
+  const len = (e.person || '').length;
+  return {
+    e, key, i,
+    theme: e.holy_day || d.theme,
+    href: `${base}${entryPath(e)}`,
+    stamp: shortStamp(e.date),
+    year: (e.dateline || '').match(/\b(1\d{3}|20\d{2})\b/)?.[0] || '',
+    h: TALL[key],
+    w: len > 18 ? 1.12 : len > 13 ? 1 : .9,
+    isToday: e.date === today,
+  };
+});
+const tomorrow = addDays(today, 1);
+const tKey = weekdayKey(tomorrow);
+const tTheme = DAYS.find(x => x.key === tKey);
+// The "Unlocks at midnight" spine only makes sense when today's story is the newest book.
+const showNext = recent.at(-1)?.date === today;
+---
+<section class="shelf" data-shelf aria-label="Recent stories">
+  <div class="shelf-scroll" data-scroll tabindex="0" aria-label="Recent stories, newest on the right. Use the arrow keys to pick a book.">
+    <div class="shelf-row">
+      <a class="bookend older" href={`${base}/archive/`} aria-label="Older stories in the Archive"><span>Older stories</span></a>
+      {books.map(b => (
+        <a
+          class:list={['book', b.i === openIdx && 'on']}
+          href={b.href}
+          data-day={b.key}
+          data-i={b.i}
+          style={`--h:${b.h};--w:${b.w}`}
+          aria-label={`${b.e.person}, ${b.stamp}${b.isToday ? ', today' : ''}: ${b.e.title}`}
+          aria-current={b.i === openIdx ? 'true' : undefined}
+        >
+          <span class="box">
+            <span class="spine" aria-hidden="true">
+              <span class="sp-band"></span>
+              <ThemeIcon day={b.key} />
+              <span class="sp-name serif">{b.e.person}</span>
+              <span class="sp-foot"><b>{b.stamp}</b>{b.year && <small>{b.year}</small>}</span>
+            </span>
+            <span class="cover" aria-hidden="true">
+              {b.e.lead_image?.src ? (
+                <span class="cv-img"><img src={b.e.lead_image.src.replace('lead-1600', 'lead-800')} alt="" loading={b.i === openIdx ? 'eager' : 'lazy'} decoding="async" style={`object-position:${b.e.lead_image.focus || '50% 30%'}`} /></span>
+              ) : (
+                <span class="cv-img cv-none"><ThemeIcon day={b.key} size="lg" /></span>
+              )}
+              <span class="cv-body">
+                <span class="cv-kick"><ThemeIcon day={b.key} />{b.isToday ? 'Today' : b.stamp}{b.year && ` · ${b.year}`}</span>
+                <span class="cv-hook serif" set:html={inline(b.e.hook || b.e.title)} />
+              </span>
+            </span>
+          </span>
+        </a>
+      ))}
+      {showNext && <span class="book next" data-day={tKey} style="--h:.93;--w:.9" aria-hidden="true">
+        <span class="box"><span class="spine">
+          <span class="sp-band"></span>
+          <ThemeIcon day={tKey} />
+          <span class="sp-name">Unlocks at midnight</span>
+          <span class="sp-foot"><b>{shortStamp(tomorrow)}</b><small>{tTheme.short}</small></span>
+        </span></span>
+      </span>}
+    </div>
+  </div>
+
+  <div class="shelf-ctrl wrap">
+    <button type="button" class="sc-btn" data-step="-1" aria-label="Older story">←</button>
+    <div class="shelf-cap" aria-live="polite">
+      {books.map(b => (
+        <div class:list={['cap', b.i === openIdx && 'on']} data-day={b.key} data-i={b.i} hidden={b.i !== openIdx}>
+          <span class="kicker"><ThemeIcon day={b.key} />{b.isToday ? `On this day · ${b.stamp}` : b.stamp} · {b.theme}</span>
+          <h2 class="serif cap-title"><a href={b.href}>{b.e.title}</a></h2>
+          <p class="cap-line">{b.e.dateline}</p>
+          <div class="cap-go">
+            <a class="btn-gold" href={b.href}>Read the story →</a>
+            {b.e.youtube_id && <a class="btn-line" href={`${b.href}#see`}>Play the reel</a>}
+          </div>
+          {b.e.lead_image?.credit && <span class="cap-credit">Cover: <span set:html={inline(b.e.lead_image.credit)} /></span>}
+        </div>
+      ))}
+    </div>
+    <button type="button" class="sc-btn" data-step="1" aria-label="Newer story">→</button>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-shelf]');
+    if (!root) return;
+    var scroller = root.querySelector('[data-scroll]');
+    var books = [].slice.call(root.querySelectorAll('.book[data-i]'));
+    var caps = [].slice.call(root.querySelectorAll('.cap'));
+    var cur = books.findIndex(function (b) { return b.classList.contains('on'); });
+    if (cur < 0) cur = books.length - 1;
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.classList.add('js');
+
+    // Where the open book will sit once the widths finish animating: worked out from the closed
+    // widths, because measuring mid-animation lands off-centre.
+    var coverW = 0, spineW = 0, openMargin = 0;
+    function center(smooth) {
+      var row = scroller.firstElementChild, rs = getComputedStyle(row), gap = parseFloat(rs.columnGap) || 0;
+      var left = parseFloat(rs.paddingLeft), end = row.querySelector('.bookend');
+      if (end && end.offsetWidth) left += end.offsetWidth + parseFloat(getComputedStyle(end).marginRight) + gap;
+      for (var j = 0; j < cur; j++) left += spineW * parseFloat(books[j].style.getPropertyValue('--w')) + gap;
+      left += openMargin + coverW / 2 - scroller.clientWidth / 2;
+      scroller.scrollTo({ left: left, behavior: smooth && !still ? 'smooth' : 'auto' });
+    }
+    function pick(i, smooth) {
+      i = Math.max(0, Math.min(books.length - 1, i));
+      if (i === cur) { center(smooth); return; }
+      var hadFocus = document.activeElement === books[cur];
+      books[cur].classList.remove('on'); books[cur].removeAttribute('aria-current');
+      caps[cur].classList.remove('on'); caps[cur].hidden = true;
+      cur = i;
+      books[cur].classList.add('on'); books[cur].setAttribute('aria-current', 'true');
+      caps[cur].hidden = false;
+      if (hadFocus) books[cur].focus({ preventScroll: true });   // so Enter reads the book that is open
+      requestAnimationFrame(function () { caps[cur].classList.add('on'); });
+      center(smooth);
+    }
+    books.forEach(function (b, i) {
+      b.addEventListener('click', function (ev) {
+        if (i !== cur) { ev.preventDefault(); pick(i, true); }   // first tap opens the book, the next one reads it
+      });
+    });
+    root.querySelectorAll('.sc-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { pick(cur + Number(btn.dataset.step), true); });
+    });
+    scroller.addEventListener('keydown', function (ev) {
+      var k = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+      if (k) { pick(cur + k, true); ev.preventDefault(); }
+      if (ev.key === 'Home') { pick(0, true); ev.preventDefault(); }
+      if (ev.key === 'End') { pick(books.length - 1, true); ev.preventDefault(); }
+      if (ev.key === 'Enter' && ev.target === scroller) location.href = books[cur].href;
+    });
+    function measure() {
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;height:0;width:var(--d);padding:0;margin-left:var(--on-gap);border:0';
+      root.appendChild(probe);
+      coverW = probe.getBoundingClientRect().width;
+      openMargin = parseFloat(getComputedStyle(probe).marginLeft);
+      probe.style.width = 'var(--ws)';
+      spineW = probe.getBoundingClientRect().width;
+      root.removeChild(probe);
+    }
+    measure(); center(false);
+    addEventListener('resize', function () { measure(); center(false); });
+    addEventListener('load', function () { center(false); });
+  })();
+</script>
+
+<style is:global>
+  .shelf{
+    --paper:#F1ECE2;--ink2:#14181F;--muted2:#5A6371;--wood:#2A2118;--spine:#121821;--spine-ink:#F1EEE8;--end:#2A2118;
+    --H:min(46vh,27vw,440px);--ws:calc(var(--H)*.19);--d:calc(var(--H)*.68);--on-gap:clamp(10px,1.8vw,30px);
+    background:var(--paper);color:var(--ink2);padding:clamp(4px,1vw,16px) 0 clamp(40px,6vw,80px);
+    background-image:radial-gradient(rgba(20,24,31,.05) .7px,transparent .7px);background-size:4px 4px}
+  .at[data-theme="dark"] .shelf{--paper:#0E131A;--ink2:#F1EEE8;--muted2:#8A93A3;--wood:#3A2E22;--spine:#1B2330;--end:#222B38;
+    background-image:radial-gradient(rgba(241,238,232,.04) .7px,transparent .7px)}
+  @media (max-width:700px){.shelf{--H:min(86vw,50svh);--ws:calc(var(--H)*.15)}}
+  .shelf .kicker{color:var(--t-l)}
+  .at[data-theme="dark"] .shelf .kicker{color:var(--t-d)}
+
+  .shelf-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;outline:none;perspective:1700px;padding-top:28px;
+    mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .shelf-scroll::-webkit-scrollbar{display:none}
+  .shelf-scroll:focus-visible{box-shadow:inset 0 0 0 2px var(--t-l)}
+  .shelf-row{display:flex;align-items:flex-end;gap:clamp(4px,.5vw,8px);width:max-content;min-width:100%;justify-content:center;
+    padding-inline:max(var(--gutter),calc(50% - var(--d)/2));height:calc(var(--H) + 30px);
+    border-bottom:12px solid var(--wood);box-shadow:0 14px 22px -14px rgba(0,0,0,.55)}
+
+  /* without JavaScript, start scrolled to the newest books */
+  .shelf:not(.js) .shelf-scroll{direction:rtl}
+  .shelf-row{direction:ltr}
+
+  .bookend{flex:none;display:flex;align-items:flex-end;justify-content:center;width:calc(var(--ws)*1.05);height:calc(var(--H)*.55);
+    background:var(--end);color:#F1EEE8 !important;text-decoration:none;border-radius:3px 3px 0 0;margin-right:clamp(8px,1.4vw,20px)}
+  .bookend span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:14px 0}
+  .bookend:hover{filter:brightness(1.3)}
+
+  .book{flex:none;position:relative;width:calc(var(--ws)*var(--w,1));height:calc(var(--H)*var(--h,1));text-decoration:none;color:var(--spine-ink) !important;
+    outline:none;transition:width .7s cubic-bezier(.2,.8,.2,1),height .7s cubic-bezier(.2,.8,.2,1),margin .7s cubic-bezier(.2,.8,.2,1)}
+  .book.on{width:var(--d);height:var(--H);margin-inline:var(--on-gap)}
+  .box{position:absolute;left:50%;bottom:0;width:calc(var(--ws)*var(--w,1));height:100%;transform:translateX(-50%);transform-style:preserve-3d;
+    transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+  .book.on .box{transform:translateX(-50%) translateY(-12px) rotateY(-88deg)}
+  .book:hover:not(.on):not(.next) .box,.book:focus-visible:not(.on) .box{transform:translateX(-50%) translateY(-10px)}
+  .book:focus-visible .spine{box-shadow:0 0 0 2px var(--t-l)}
+
+  .spine,.cover{position:absolute;top:0;height:100%;backface-visibility:hidden;overflow:hidden}
+  .spine{left:0;width:100%;transform:translateZ(calc(var(--d)/2));border-radius:2px 2px 0 0;
+    background:
+      linear-gradient(90deg,rgba(0,0,0,.38),rgba(255,255,255,.06) 16%,rgba(0,0,0,0) 38%,rgba(0,0,0,0) 80%,rgba(0,0,0,.32)),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px),var(--spine);
+    display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 0 14px}
+  .sp-band{align-self:stretch;height:7px;background:var(--t-d);flex:none}
+  .spine .ticon{width:20px;height:20px;color:var(--t-d)}
+  .sp-name{writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(14px,calc(var(--ws)*.4),30px);line-height:1;white-space:nowrap;flex:1;min-height:0;overflow:hidden;text-align:right}
+  .sp-foot{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;letter-spacing:.12em;color:var(--t-d)}
+  .sp-foot b{font-weight:600}
+  .sp-foot small{font-size:9px;color:#8A93A3;letter-spacing:.08em}
+  .cover{left:50%;width:var(--d);margin-left:calc(var(--d)/-2);transform:rotateY(90deg) translateZ(calc(var(--ws)*var(--w,1)/2));
+    background:#0B0F14;display:flex;flex-direction:column;border-radius:2px;box-shadow:0 30px 60px -22px rgba(0,0,0,.6)}
+  .cv-img{flex:1 1 60%;min-height:0;overflow:hidden;background:#121821;display:flex;align-items:center;justify-content:center}
+  .cv-img img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.12) contrast(1.04)}
+  .cv-none .ticon{color:var(--t-d)}
+  .cv-body{flex:none;padding:clamp(12px,1.4vw,18px);display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--t-d)}
+  .cv-kick{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--t-d)}
+  .cv-kick .ticon{width:16px;height:16px}
+  .cv-hook{font-size:clamp(15px,calc(var(--d)*.08),28px);line-height:1.06;color:#F1EEE8;text-wrap:balance}
+  .cv-hook i{color:var(--t-d)}
+
+  .book.next{opacity:.55;color:#C4C9D2 !important}
+  .book.next .spine{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px),var(--spine)}
+  .book.next .sp-name{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+
+  .shelf-ctrl{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:16px;margin-top:clamp(14px,2vw,26px)}
+  .sc-btn{display:none;width:48px;height:48px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink2) 20%,transparent);background:transparent;color:var(--ink2);font-size:18px;cursor:pointer}
+  .shelf:not(.js) .shelf-ctrl{grid-template-columns:1fr}
+  .shelf.js .sc-btn{display:inline-flex;align-items:center;justify-content:center}
+  .sc-btn:hover{border-color:var(--t-l)}
+  .shelf-cap{display:grid;text-align:center}
+  .cap{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .cap[hidden]{visibility:hidden}   /* keeps its space, so the page does not jump, but can't be clicked or tabbed to */
+  .shelf.js .cap{opacity:0;transform:translateY(12px);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+  .shelf.js .cap.on{opacity:1;transform:none}
+  .cap-title{margin:0;font-size:clamp(28px,3.2vw,50px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+  .cap-title a{color:inherit !important;text-decoration:none}
+  .cap-line{margin:0;max-width:62ch;color:var(--muted2);font-size:clamp(14px,1.2vw,16px)}
+  .cap-go{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
+  .shelf .btn-line{color:var(--ink2) !important;border-color:color-mix(in srgb,var(--ink2) 25%,transparent)}
+  .cap-credit{font-size:11px;color:var(--muted2);max-width:70ch}
+
+  @media (max-width:700px){
+    .bookend{display:none}
+    .shelf-ctrl{grid-template-columns:1fr;}
+    .sc-btn{display:none !important}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .book,.box,.shelf.js .cap{transition:none}
+    .book.on .box{transform:translateX(-50%) rotateY(-90deg)}
+  }
+</style>

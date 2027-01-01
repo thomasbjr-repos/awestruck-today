@@ -1,29 +1,21 @@
 ---
 // Homepage. Before launch (no live entries): the coming-soon page with the seven themes and channels.
-// After launch: today's story full-bleed, its key number, this week's rail, the quote and signup.
+// After launch: The Shelf (recent stories as books, today's open), then today's key number, the quote and signup.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import ThemeIcon from '../components/ThemeIcon.astro';
+import Shelf from '../components/Shelf.astro';
 import Signup from '../components/Signup.astro';
-import { liveEntries, today, entryPath, THEME_KEY, DAYS, shortStamp, longDate, addDays, weekdayKey, inline } from '../lib/entries.mjs';
-import { CHANNELS, MARK } from '../lib/brand.mjs';
+import { liveEntries, today, THEME_KEY, DAYS, shortStamp, weekdayKey, inline } from '../lib/entries.mjs';
+import { CHANNELS, MARK, HEADLINE } from '../lib/brand.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const TODAY = today();
 const live = liveEntries();
 const target = live.filter(e => e.date === TODAY).at(-1) || live.at(-1) || null;
 const key = target ? THEME_KEY[target.theme] : weekdayKey(TODAY);
-const isToday = target && target.date === TODAY;
-
-// This week, Sunday to Saturday.
-const sunday = addDays(TODAY, -new Date(TODAY + 'T12:00:00Z').getUTCDay());
-const week = DAYS.map((d, i) => {
-  const date = addDays(sunday, i);
-  const e = live.find(x => x.date === date);
-  return { ...d, date, entry: e, isToday: date === TODAY, locked: date > TODAY };
-});
 
 // Channel icons (brand-icons/ for platforms).
 const ENVELOPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6.5 9 6.5 9-6.5"/></svg>';
@@ -39,27 +31,16 @@ const stat = target?.numbers?.[0];
 ---
 <Base title={target ? `${target.title} — Awestruck Today` : 'Awestruck Today'} description={target?.summary} day={key} image={img?.src}>
   {target ? (
-    <section class="hero band">
-      {img ? (
-        <div class="hero-media kb" style={img.focus ? `--focus:${img.focus}` : undefined}>
-          <img src={img.src} srcset={img.srcset} sizes="100vw" alt={img.alt || ''} fetchpriority="high" decoding="async" />
-        </div>
-      ) : <div class="hero-media ph" aria-hidden="true"></div>}
-      <div class="grain" aria-hidden="true"></div>
-      <div class="scrim" aria-hidden="true"></div>
-      <Header current="today" />
-      <div class="hero-body wrap">
-        <div class="kicker r1"><ThemeIcon day={key} />{isToday ? `On this day · ${shortStamp(target.date)}` : `Latest · ${shortStamp(target.date)}`} · {target.holy_day || target.theme}</div>
-        <h1 class="hook serif r2" set:html={inline(target.hook || target.title)} />
-        <div class="dateline r3">{target.dateline || `${target.person} · ${longDate(target.date)}`}</div>
-        <div class="ctas r4">
-          <a href={`${base}${entryPath(target)}`} class="btn-gold glow">Read the full story →</a>
-          {target.youtube_id && <a href={`${base}${entryPath(target)}#see`} class="btn-glass"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor" /></svg>Play the reel</a>}
+    <>
+      <div class="band"><Header current="today" /></div>
+      <div class="shelf-intro">
+        <div class="wrap">
+          <h1 class="serif">{HEADLINE.replace(/\.$/, '')}<i>.</i></h1>
+          <p>{live.length} {live.length === 1 ? 'story' : 'stories'} on the shelf so far. {target.date === TODAY ? "Today's is open." : 'The newest is open.'} Pick another spine to turn it out.</p>
         </div>
       </div>
-      <div class="cue" aria-hidden="true"><span></span></div>
-      {img?.credit && <span class="hero-credit" set:html={inline(img.credit)} />}
-    </section>
+      <Shelf entries={live} today={TODAY} />
+    </>
   ) : (
     <section class="hero compact band">
       <div class="hero-media ph" aria-hidden="true"></div>
@@ -79,46 +60,14 @@ const stat = target?.numbers?.[0];
     <section class="stat wrap sr">
       <span class="stat-num serif glowtext">{stat.value}</span>
       <div class="stat-copy">
-        <span class="kicker">By the Numbers</span>
+        <span class="kicker">By the Numbers · {shortStamp(target.date)}</span>
         <p class="stat-meaning serif">{stat.prefix && <i>{stat.prefix} </i>}<span set:html={inline(stat.meaning)} /></p>
         <p class="src">{stat.source_short || 'Source'}{stat.as_of && `, ${stat.as_of}`} · Tier {stat.tier}</p>
       </div>
     </section>
   )}
 
-  {target ? (
-    <section class="week sr" style="padding-top:clamp(40px,6vw,96px)">
-      <div class="week-head wrap">
-        <h2 class="serif">This week, <i>in seven lives</i></h2>
-        <span>Swipe or scroll sideways →</span>
-      </div>
-      <div class="rail">
-        {week.map(d => d.entry ? (
-          <a href={`${base}${entryPath(d.entry)}`} class:list={['wcard', d.isToday && 'today']} data-day={d.key}>
-            {d.entry.lead_image?.src && (
-              <span class="wmedia" aria-hidden="true">
-                <img
-                  src={d.entry.lead_image.srcset ? d.entry.lead_image.src.replace('lead-1600', 'lead-800') : d.entry.lead_image.src}
-                  srcset={d.entry.lead_image.srcset}
-                  sizes="(max-width: 599px) 82vw, 440px"
-                  alt=""
-                  loading={d.isToday ? 'eager' : 'lazy'}
-                  style={`object-position:${d.entry.lead_image.focus ?? '50% 30%'}`}
-                />
-              </span>
-            )}
-            <span class="lbl"><ThemeIcon day={d.key} />{d.isToday ? 'TODAY' : d.dow.slice(0, 3).toUpperCase()} · {shortStamp(d.date)} · {(d.entry.holy_day || d.theme).toUpperCase()}</span>
-            <span class="nm serif">{d.entry.person}</span>
-          </a>
-        ) : (
-          <div class="wcard locked" data-day={d.key}>
-            <span class="lbl"><ThemeIcon day={d.key} />{d.dow.slice(0, 3).toUpperCase()} · {shortStamp(d.date)} · {d.theme.toUpperCase()}</span>
-            <span class="nm serif">{d.locked ? 'Unlocks at midnight' : 'No story this day'}</span>
-          </div>
-        ))}
-      </div>
-    </section>
-  ) : (
+  {!target && (
     <section id="themes" class="sec wrap sr">
       <h2 class="serif">Seven days, seven themes</h2>
       <p style="color:var(--mist);max-width:60ch;margin-bottom:24px">Each day of the week has its own theme, and every story follows one person. The thread through all seven: faith built culture.</p>
@@ -159,4 +108,13 @@ const stat = target?.numbers?.[0];
       })}
     </div>
   </section>
+  <style is:global>
+    .shelf-intro{background:#F1ECE2;color:#14181F;padding-top:clamp(22px,3.2vw,48px)}
+    .at[data-theme="dark"] .shelf-intro{background:#0E131A;color:#F1EEE8}
+    .shelf-intro h1{margin:0;max-width:30ch;font-size:clamp(28px,3.2vw,50px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+    .shelf-intro h1 i{color:#8A6516}
+    .at[data-theme="dark"] .shelf-intro h1 i{color:#E9C77B}
+    .shelf-intro p{margin:10px 0 0;font-size:14px;color:#5A6371}
+    .at[data-theme="dark"] .shelf-intro p{color:#8A93A3}
+  </style>
 </Base>
