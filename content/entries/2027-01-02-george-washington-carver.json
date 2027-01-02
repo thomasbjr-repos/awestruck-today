@@ -1,0 +1,94 @@
+{
+  "date": "2027-01-02",
+  "slug": "george-washington-carver",
+  "title": "The School That Went to the Farmers",
+  "person": "George Washington Carver",
+  "theme": "Entrepreneurs & Builders",
+  "status": "Verified",
+  "hook": "Farmers couldn't come to his classroom. *So he put it on wheels.*",
+  "dateline": "George Washington Carver · Died this week, on January 5, 1943 · Tuskegee, Alabama",
+  "summary": "On January 5, 1943, George Washington Carver died at Tuskegee. Born enslaved, he led the team that put a farm classroom on wheels.",
+  "window": true,
+  "event_date": "2027-01-05",
+  "lead_image": {
+    "src": "/assets/2027-01-02-george-washington-carver/lead-800.jpg",
+    "srcset": "/assets/2027-01-02-george-washington-carver/lead-800.jpg 800w, /assets/2027-01-02-george-washington-carver/lead-821.jpg 821w",
+    "alt": "George Washington Carver standing in a field, holding a piece of soil",
+    "credit": "George Washington Carver, 1906. Photograph by Frances Benjamin Johnston. Library of Congress, no known restrictions on publication",
+    "focus": "50% 30%"
+  },
+  "story": [
+    "This week, on January 5, 1943, George Washington Carver died at Tuskegee, Alabama, 84 years ago. He had worked there since 1896. One of the most practical things he helped design didn't stay in his lab. It had wheels.",
+    "He was born enslaved on a Missouri farm, around 1864 or 1865; even he wasn't sure of the year. As a baby he was kidnapped with his mother by raiders. He was found and brought back. She never was.",
+    "He chased school wherever he could find it, working odd jobs across Kansas and Missouri. Looking back, in about 1897, he wrote: “I trusted to God and pressed on (I had been a Christian since about 8 years old.)” He earned two degrees at Iowa State, and on October 8, 1896, he joined Tuskegee Institute to run its agricultural work.",
+    "Many of the people Tuskegee wanted to reach were poor farmers who could not leave their fields to come to campus. So Booker T. Washington had a committee led by Carver design a wagon that could carry the lessons to them. On May 24, 1906, the Jesup Agricultural Wagon, paid for by the New York benefactor Morris K. Jesup, rolled off campus with tools and demonstrations. That first summer it reached an average of about 2,000 people a month. Washington called it a “Farmers' College on Wheels.”",
+    "The wagon became a truck, and in time a whole school on wheels, carrying a nurse and a home demonstration agent as well as farm lessons out to rural families. It became a model for farm extension work, and Alabama Extension at Alabama A&M still runs modern Jesup wagons today.",
+    "Carver lived simply. He taught Sunday evening Bible classes at Tuskegee, and when he died he left his estate, more than $60,000, to the George Washington Carver Foundation at Tuskegee.",
+    "A boy who was almost lost before he could walk spent his life finding people others overlooked. He trusted God, pressed on, and made sure the help went to the farmers' own gates."
+  ],
+  "quote": {
+    "text": "I trusted to God and pressed on (I had been a Christian since about 8 years old.)",
+    "source": "George Washington Carver, “Own Brief History of His Life,” about 1897; transcription by the National Park Service",
+    "tier": "A"
+  },
+  "scripture": {
+    "text": "The earth is the LORD'S, and the fulness thereof; the world, and they that dwell therein.",
+    "ref": "Psalm 24:1",
+    "translation": "KJV",
+    "note": "Carver spent his life on the soil and the people who worked it; the KJV was the Bible of American churches in his day."
+  },
+  "extras": [
+    {
+      "type": "gallery",
+      "title": "Alabama Extension, “The Jesup Wagon: Rooted in History, Still Used Today”",
+      "url": "https://www.aces.edu/blog/topics/news/the-jesup-wagon-rooted-in-history-still-used-today/",
+      "credit": "Alabama Cooperative Extension System"
+    }
+  ],
+  "why": "Tuskegee's school on wheels became a model for the farm extension work that still visits rural families today, and Alabama still runs modern Jesup wagons. Carver didn't wait for people to come to him. He took what he knew to them.",
+  "ask_yourself": "Who is waiting for help I could carry to them?",
+  "why_reel_line": "Carver didn't wait for people to come to him. He took what he knew to them.",
+  "sources": [
+    {
+      "text": "National Park Service, Tuskegee Institute NHS, “George Washington Carver”",
+      "url": "https://www.nps.gov/tuin/learn/historyculture/george-washington-carver.htm"
+    },
+    {
+      "text": "National Park Service, “George Washington Carver” (people)",
+      "url": "https://www.nps.gov/people/george-washington-carver.htm"
+    },
+    {
+      "text": "National Park Service, “George Washington Carver” (birth year uncertain)",
+      "url": "https://www.nps.gov/home/learn/historyculture/george-washington-carver.htm"
+    },
+    {
+      "text": "George Washington Carver, “Own Brief History of His Life” (about 1897), NPS transcription",
+      "url": "https://www.nps.gov/common/uploads/teachers/lessonplans/Reading%20One%201897%20Or%20Thereabouts.pdf"
+    },
+    {
+      "text": "National Park Service Museum, “Movable School”",
+      "url": "https://www.nps.gov/museum/exhibits/tuskegee/gwcarver/movable_school.html"
+    },
+    {
+      "text": "Encyclopedia of Alabama, “Tuskegee Institute Movable School”",
+      "url": "https://encyclopediaofalabama.org/?p=15845"
+    },
+    {
+      "text": "Alabama Cooperative Extension System, “The Jesup Wagon: Rooted in History, Still Used Today”",
+      "url": "https://www.aces.edu/blog/topics/news/the-jesup-wagon-rooted-in-history-still-used-today/"
+    },
+    {
+      "text": "“George Washington Carver,” Encyclopedia.com (Sunday evening Bible classes)",
+      "url": "https://www.encyclopedia.com/people/science-and-technology/agriculture-biographies/george-washington-carver"
+    },
+    {
+      "text": "Library of Congress, Frances Benjamin Johnston, Carver portrait, 1906",
+      "url": "https://www.loc.gov/item/95507555/"
+    },
+    {
+      "text": "Christian History Institute, “I know that my Redeemer liveth,” Christian History (Carver's campus Bible study, 1907 to about 1937)",
+      "url": "https://christianhistoryinstitute.org/magazine/article/my-redeemer-liveth"
+    }
+  ],
+  "confidence": "Death date Tier B, close to A (NPS and Encyclopedia.com agree). Birth year uncertain (about 1864); stated as uncertain. Featured quote Tier A (his own sketch, about 1897, NPS transcription). Wagon date and reach Tier B (Encyclopedia of Alabama; 2,000 a month also in Alabama Living, 2011). Estate figure Tier B (NPS; Encyclopedia.com). Bible classes Tier B (Encyclopedia.com; Christian History Institute). Product counts (peanut by-products) left out: sources disagree."
+}
